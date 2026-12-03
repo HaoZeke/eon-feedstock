@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import readcon
@@ -77,15 +79,12 @@ def frame_metadata(frame: object) -> dict:
     return metadata
 
 
-def prepare(name: str, beads: int) -> Path:
+def prepare(destination: Path, beads: int) -> Path:
     packaged = Path("examples/lineb-morse")
     config_path = packaged / "config.ini"
     seed_path = packaged / "seed.con"
     if not config_path.is_file() or not seed_path.is_file():
         fail("packaged Morse input examples/lineb-morse is missing")
-    destination = Path(name)
-    if destination.exists():
-        shutil.rmtree(destination)
     destination.mkdir()
     text = config_path.read_text(encoding="utf-8")
     if beads == 0:
@@ -113,41 +112,58 @@ def run_client(directory: Path) -> None:
         fail(f"eonclient in {directory} exited {completed.returncode}")
 
 
-def check_path_only() -> None:
-    directory = prepare("morse-path", 0)
+def check_total(counts: dict) -> None:
+    if counts["total"] != sum(value for phase, value in counts.items() if phase != "total"):
+        fail(f"phase counts do not sum to the solver total: {counts}")
+
+
+def check_path_only(root: Path) -> None:
+    directory = prepare(root / "morse-path", 0)
     run_client(directory)
     path = directory / "lineb.con"
     if not path.is_file():
         fail("path-only run did not write lineb.con")
     if (directory / "lineb-orbit.con").exists():
         fail("path-only run wrote lineb-orbit.con")
-    frames = readcon.read_con(path)
+    frames = readcon.read_con(str(path))
     if len(frames) < 3:
         fail(f"path-only lineb.con has {len(frames)} frames")
-    lineb = frame_metadata(frames[0])["lineb"]
+    metadata = frame_metadata(frames[0])
+    counts = metadata["evaluation_counts"]["surface_calls"]
+    if counts["rate"] != 0:
+        fail(f"path-only run counted rate work: {counts}")
+    check_total(counts)
+    lineb = metadata["lineb"]
     if lineb.get("log_rate_over_reactant") is not None:
         fail(f"path-only rate is {lineb.get('log_rate_over_reactant')!r}")
     action = float(lineb["action"])
-    if abs(action - REFERENCE_ACTION) > ACTION_TOLERANCE:
+    if not math.isclose(action, REFERENCE_ACTION, abs_tol=ACTION_TOLERANCE, rel_tol=0):
         fail(f"path-only action {action} is outside {REFERENCE_ACTION}")
     print(f"path-only Morse action {action:.6f}, rate null, readcon frames {len(frames)}")
 
 
-def check_rate() -> None:
-    directory = prepare("morse-rate", 8)
+def check_rate(root: Path) -> None:
+    directory = prepare(root / "morse-rate", 8)
     run_client(directory)
     orbit_path = directory / "lineb-orbit.con"
     if not orbit_path.is_file():
         fail("rate run did not write lineb-orbit.con")
-    band = readcon.read_con(directory / "lineb.con")
-    lineb = frame_metadata(band[0])["lineb"]
+    band = readcon.read_con(str(directory / "lineb.con"))
+    metadata = frame_metadata(band[0])
+    counts = metadata["evaluation_counts"]["surface_calls"]
+    if counts["rate"] <= 0:
+        fail(f"rate run counted no rate work: {counts}")
+    check_total(counts)
+    lineb = metadata["lineb"]
     if lineb.get("beads") != 8:
         fail(f"rate run beads metadata is {lineb.get('beads')!r}")
     rate = lineb.get("log_rate_over_reactant")
     if rate is None:
         fail("rate run log_rate_over_reactant is null")
     rate_value = float(rate)
-    orbit = readcon.read_con(orbit_path)
+    if not math.isfinite(rate_value):
+        fail(f"non-finite log rate: {rate_value}")
+    orbit = readcon.read_con(str(orbit_path))
     if len(orbit) != 8:
         fail(f"lineb-orbit.con has {len(orbit)} frames")
     print(f"rate Morse log_rate_over_reactant {rate_value:.6f}, orbit frames {len(orbit)}")
@@ -155,8 +171,9 @@ def check_rate() -> None:
 
 def main() -> None:
     check_features()
-    check_path_only()
-    check_rate()
+    with TemporaryDirectory() as scratch:
+        check_path_only(Path(scratch))
+        check_rate(Path(scratch))
 
 
 if __name__ == "__main__":
