@@ -2,7 +2,7 @@ context:
   # Untagged 3.7.0 candidate. v3.7.0 is not a published tag, so the eOn
   # URL is the commit archive rather than a release asset.
   version: "3.7.0rc0"
-  eon_commit: f01047942ae030d23f0c28e12e6ad2ec89627b88
+  eon_commit: 56fbb9374dfb4c64f96d8cc4589e3666c9d23ea3
   # rgpot wrap revision (tag v3.7.0). diff_files are applied to the expanded
   # tree because a populated target_directory skips the wrap download.
   rgpot_commit: 672aef430855036125c902ace024756d682e180a
@@ -12,8 +12,8 @@ package:
   version: ${{ version }}
 
 source:
-  - url: https://github.com/HaoZeke/eOn/archive/${{ eon_commit }}.tar.gz
-    sha256: 9783e23b6562df5495a9b9f5556fa5b3c0cd16d9b350922d91cbfdd47d0e6be3
+  - url: https://github.com/TheochemUI/eOn/archive/${{ eon_commit }}.tar.gz
+    sha256: d89c0cb3fd690bade440e43f17bbe3b41f32c664f0519a1d7dd7f7421b3908fc
   - url: https://github.com/OmniPotentRPC/rgpot/archive/${{ rgpot_commit }}.tar.gz
     sha256: 12bf508c774cd4ac6a0560b3c07e22398602eb958bd973004ea6d5425356b580
     target_directory: subprojects/rgpot
