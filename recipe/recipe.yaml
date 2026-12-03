@@ -1,8 +1,5 @@
 context:
-  # Untagged 3.7.0 candidate. v3.7.0 is not a published tag, so the eOn
-  # URL is the commit archive rather than a release asset.
-  version: "3.7.0rc0"
-  eon_commit: 56fbb9374dfb4c64f96d8cc4589e3666c9d23ea3
+  version: "3.7.0"
   # rgpot wrap revision (tag v3.7.0). diff_files are applied to the expanded
   # tree because a populated target_directory skips the wrap download.
   rgpot_commit: 672aef430855036125c902ace024756d682e180a
@@ -12,8 +9,8 @@ package:
   version: ${{ version }}
 
 source:
-  - url: https://github.com/TheochemUI/eOn/archive/${{ eon_commit }}.tar.gz
-    sha256: d89c0cb3fd690bade440e43f17bbe3b41f32c664f0519a1d7dd7f7421b3908fc
+  - url: https://github.com/TheochemUI/eOn/archive/refs/tags/v${{ version }}.tar.gz
+    sha256: b7570e71fc90e1b5dfb732ea70f5ce9717a277a067e4015aa1d34e6be7c9f3f7
   - url: https://github.com/OmniPotentRPC/rgpot/archive/${{ rgpot_commit }}.tar.gz
     sha256: 12bf508c774cd4ac6a0560b3c07e22398602eb958bd973004ea6d5425356b580
     target_directory: subprojects/rgpot
@@ -171,8 +168,7 @@ about:
   description: |
     The EON software package contains algorithms used primarily to model the
     evolution of atomic scale systems over long time scales. This version is
-    built with metatomic, xtb, serve mode, and fixed-energy LI-NEB. The
-    source is an untagged 3.7.0 candidate, not a tagged release.
+    built with metatomic, xtb, serve mode, and fixed-energy LI-NEB.
   documentation: https://eondocs.org/index.html
   repository: https://github.com/TheochemUI/eOn
 
