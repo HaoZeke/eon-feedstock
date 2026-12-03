@@ -7,6 +7,11 @@ set -o xtrace -o nounset -o pipefail -o errexit
 export CARGO_HOME="${SRC_DIR}/.cargo-home"
 mkdir -p "${CARGO_HOME}"
 
+# Meson reads native Rust archives from the Cargo release directory.
+if [[ "${build_platform}" == "${target_platform}" ]]; then
+    unset CARGO_BUILD_TARGET
+fi
+
 python3 "${RECIPE_DIR}/prepare_expanded_sources.py"
 
 (
