@@ -152,6 +152,7 @@ def main() -> None:
     flatten(Path("subprojects/minimage"), "Cargo.toml")
     flatten(Path("subprojects/linkcell"), "Cargo.toml")
     flatten(Path("subprojects/readcon-db"), "Cargo.toml")
+    flatten(Path("subprojects/rginstanton"), "Cargo.toml")
 
     # Inspect the wrap lists. Patches that sit in packagefiles but are not
     # named by diff_files are not part of this source.
@@ -160,11 +161,13 @@ def main() -> None:
     copy_overlay("readcon-core")
     copy_overlay("minimage")
     copy_overlay("linkcell")
+    copy_overlay("rginstanton")
 
     require_version(Path("subprojects/readcon-core/Cargo.toml"), "0.20.0")
     require_version(Path("subprojects/minimage/Cargo.toml"), "0.1.4")
     require_version(Path("subprojects/linkcell/Cargo.toml"), "0.3.11")
     require_version(Path("subprojects/readcon-db/Cargo.toml"), "0.1.6")
+    require_version(Path("subprojects/rginstanton/Cargo.toml"), "0.1.0")
     require_text(Path("subprojects/rgpot/meson.build"), "version: '3.7.0'")
     require_text(
         Path("subprojects/readcon-core/include/readcon-core.hpp"),

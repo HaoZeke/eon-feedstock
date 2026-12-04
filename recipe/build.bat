@@ -27,6 +27,10 @@ pushd "%SRC_DIR%\subprojects\readcon-db"
 cargo-bundle-licenses --format yaml --output "%SRC_DIR%\readcon-db-THIRDPARTY.yml"
 if errorlevel 1 (popd & exit 1)
 popd
+pushd "%SRC_DIR%\subprojects\rginstanton"
+cargo-bundle-licenses --format yaml --output "%SRC_DIR%\rginstanton-THIRDPARTY.yml"
+if errorlevel 1 (popd & exit 1)
+popd
 
 set "PKG_CONFIG_PATH=%LIBRARY_LIB%\pkgconfig;%PKG_CONFIG_PATH%"
 set "LIB=%LIBRARY_LIB%;%LIB%"
@@ -40,6 +44,7 @@ del /q subprojects\readcon-core.wrap 2>nul
 del /q subprojects\readcon-db.wrap 2>nul
 del /q subprojects\minimage.wrap 2>nul
 del /q subprojects\linkcell.wrap 2>nul
+del /q subprojects\rginstanton.wrap 2>nul
 
 :: Generate MSVC-compatible import library from MinGW-built xtb DLL
 set "XTB_DLL_NAME="

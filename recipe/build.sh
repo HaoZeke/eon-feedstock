@@ -22,6 +22,10 @@ python3 "${RECIPE_DIR}/prepare_expanded_sources.py"
     cd subprojects/readcon-db
     cargo-bundle-licenses --format yaml --output "${SRC_DIR}/readcon-db-THIRDPARTY.yml"
 )
+(
+    cd subprojects/rginstanton
+    cargo-bundle-licenses --format yaml --output "${SRC_DIR}/rginstanton-THIRDPARTY.yml"
+)
 
 # Remove wrap files so meson does not fetch subprojects that conda already
 # provided, or that prepare_expanded_sources.py laid out on disk. A populated
@@ -34,6 +38,7 @@ rm -f subprojects/readcon-core.wrap
 rm -f subprojects/readcon-db.wrap
 rm -f subprojects/minimage.wrap
 rm -f subprojects/linkcell.wrap
+rm -f subprojects/rginstanton.wrap
 
 export CXXFLAGS="${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY"
 if [[ $(uname) == "Linux" ]]; then
