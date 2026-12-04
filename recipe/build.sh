@@ -7,6 +7,10 @@ set -o xtrace -o nounset -o pipefail -o errexit
 export CARGO_HOME="${SRC_DIR}/.cargo-home"
 mkdir -p "${CARGO_HOME}"
 
+# rgpot parses `--print native-static-libs` into link flags; a colour
+# escape there becomes a library name (`-lc\e[0m`).
+export CARGO_TERM_COLOR=never
+
 # Meson reads native Rust archives from the Cargo release directory.
 if [[ "${build_platform}" == "${target_platform}" ]]; then
     unset CARGO_BUILD_TARGET

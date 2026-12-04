@@ -15,6 +15,11 @@
 :: populated target_directory does not.
 
 set "CARGO_HOME=%SRC_DIR%\.cargo-home"
+:: Meson reads native Rust libraries from target\release; the rust
+:: activation's CARGO_BUILD_TARGET moves them under target\<triple>.
+set "CARGO_BUILD_TARGET="
+:: rgpot parses native-static-libs into link flags; keep escapes out.
+set "CARGO_TERM_COLOR=never"
 if not exist "%CARGO_HOME%" mkdir "%CARGO_HOME%"
 python "%RECIPE_DIR%\prepare_expanded_sources.py"
 if errorlevel 1 exit 1
