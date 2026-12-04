@@ -108,7 +108,9 @@ requirements:
     # links rginstanton_abi_version plus rginstanton_lineb_solve_counted_rate.
     - librginstanton
     - if: osx
-      then: llvm-openmp
+      then:
+        - llvm-openmp
+        - chemfiles-lib >=0.10.4,<0.11
   run:
     - python
     - pyyaml
@@ -120,7 +122,9 @@ requirements:
     - libmetatomic-torch >=0.1.15,<0.2
     - libmetatensor-torch >=0.10,<0.11
     - if: osx
-      then: llvm-openmp
+      then:
+        - llvm-openmp
+        - chemfiles-lib >=0.10.4,<0.11
 
 tests:
   - if: (build_platform == target_platform)
