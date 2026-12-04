@@ -14,6 +14,10 @@ source:
   - url: https://github.com/OmniPotentRPC/rgpot/archive/${{ rgpot_commit }}.tar.gz
     sha256: 12bf508c774cd4ac6a0560b3c07e22398602eb958bd973004ea6d5425356b580
     target_directory: subprojects/rgpot
+    # MSVC needs a constructor for the GIL guard that compiles to nothing
+    # off POSIX; rgpot main carries the same change.
+    patches:
+      - rgpot-windows-gil-release.patch
   # readcon-core 0.20.0, minimage 0.1.4, and linkcell 0.3.11 are one rust
   # staticlib. readcon-db 0.1.6 stays a separate shared library. Meson uses
   # these trees only when the matching pkg-config modules are absent.
